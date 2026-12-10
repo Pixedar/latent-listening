@@ -1,0 +1,14 @@
+Copyright (c) 2026 Wiktor Tomasik
+
+New author-owned documentation and figures in this repository are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+License summary: https://creativecommons.org/licenses/by-sa/4.0/
+Full legal terms: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+The demo flight in demo/ (sound and EEG-derived numbers) is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0):
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Third-party material, including pretrained models, retains its own terms. See LICENSING.md and
+THIRD_PARTY_NOTICES.md.

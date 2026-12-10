@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latent Listening · flight replay</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header>
+  <h1 id="title">Flight replay</h1>
+  <p id="meta" class="meta">loading…</p>
+</header>
+<main>
+  <section class="space">
+    <canvas id="space" aria-label="The ship's path through the sound model's meaning space"></canvas>
+    <div class="readout" id="readout"></div>
+  </section>
+  <aside>
+    <h2>What you are looking at</h2>
+    <p>The sound model's <b>meaning space</b>: the directions in which its text conditioning naturally varies.
+      Home, the centre, is the starting prompt. Every point of the space is a different sound.</p>
+    <p>The <b>line</b> is the ship's track, driven by the EEG. It is drawn in the three directions this flight
+      moved along most, so distances are approximate. The last 30 s are bright.</p>
+    <p>The <b>filled dot</b> is the place whose sound you hear now. The <b>ring</b> is where the ship already
+      is: each block of sound is made from where the ship was when it was made, and heard a moment later.</p>
+    <p>The faint circle is the soft wall. Beyond it the generator stops making real sounds, so the ship is
+      pulled home.</p>
+    <p class="small">Drag to turn the view. Click the timeline to jump. Space plays and pauses.</p>
+  </aside>
+</main>
+<section class="timeline">
+  <audio id="audio" controls preload="auto"></audio>
+  <canvas id="timeline" aria-label="Timeline: distance from home, EEG mixtures and sound brightness"></canvas>
+  <p class="small legend">Rows: distance from home (spreads) · EEG mixtures (blue below, orange above this
+    session's calibration; grey = held) · sound brightness. Shaded: calibration, when the ship stays home.</p>
+</section>
+<script src="viewer.js"></script>
+</body>
+</html>

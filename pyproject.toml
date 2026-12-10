@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "latent-listening"
+version = "0.1.0"
+description = "Fly through a sound generator's latent space with your EEG"
+readme = "README.md"
+license = "AGPL-3.0-only"
+authors = [{ name = "Wiktor Tomasik" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "sentencepiece>=0.2", "soundfile>=0.12", "sounddevice>=0.4",
+                "huggingface_hub>=0.23"]
+
+[project.optional-dependencies]
+gpu = ["onnxruntime-gpu[cuda,cudnn]>=1.20"]
+cpu = ["onnxruntime>=1.20"]
+lsl = ["pylsl>=1.16"]
+test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/Pixedar/latent-listening"
+
+[tool.setuptools]
+packages = ["latent_listening"]
+
+[tool.setuptools.package-data]
+latent_listening = ["blocklist.txt", "viewer/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
