@@ -1,6 +1,21 @@
 import numpy as np
 
-from latent_listening.eeg import SyntheticEEG, FileEEG, Reader, Calibration, HOP
+import pytest
+
+from latent_listening.eeg import SyntheticEEG, FileEEG, Reader, Calibration, HOP, pick_channels
+
+
+def test_muse_channels_are_found_under_either_labelling():
+    openmuse = ['EEG_TP9', 'EEG_AF7', 'EEG_AF8', 'EEG_TP10', 'AUX_1', 'AUX_2', 'AUX_3', 'AUX_4']
+    assert pick_channels(openmuse, 'muse') == [0, 1, 2, 3]
+    assert pick_channels(['TP9', 'AF7', 'AF8', 'TP10', 'Right AUX'], 'muse') == [0, 1, 2, 3]
+    assert pick_channels(['AF8', 'TP9', 'TP10', 'AF7'], 'muse') == [1, 3, 0, 2]
+    assert pick_channels(openmuse, ['EEG_AF7', '5']) == [1, 5]
+    assert pick_channels(openmuse, None) == list(range(8))
+    with pytest.raises(SystemExit):
+        pick_channels(['Fz', 'Cz', 'Pz'], 'muse')
+    with pytest.raises(SystemExit):
+        pick_channels(openmuse, ['O1'])
 
 
 def test_synthetic_eeg_is_deterministic_and_eeg_sized():

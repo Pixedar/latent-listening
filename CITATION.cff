@@ -14,6 +14,7 @@ license: AGPL-3.0-only
 repository-code: "https://github.com/Pixedar/latent-listening"
 keywords:
   - EEG
+  - Muse S Athena
   - brain-computer interface
   - generative audio
   - latent space

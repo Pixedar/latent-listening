@@ -69,19 +69,36 @@ python -m latent_listening view runs/first
 
 Synthetic EEG is noise with wandering rhythms, not a brain: the ship moves, but nothing is listening.
 
-**Fly with your own EEG, live.** Any headset that reaches the computer as a
-[Lab Streaming Layer](https://labstreaminglayer.org) stream works: a Muse through
-[OpenMuse](https://github.com/DominiqueMakowski/OpenMuse), Mind Monitor or muselsl, an OpenBCI board, anything
-BrainFlow can stream. Live sound needs an NVIDIA GPU (a laptop RTX 3050 Ti makes 3 s of sound in 0.35–1.1 s).
+**Fly with your own EEG, live.** With a **Muse S Athena**, stream it over Bluetooth with
+[OpenMuse](https://github.com/DominiqueMakowski/OpenMuse) and fly
+([guide for Athena owners](docs/muse-athena.md)):
 
 ```
-pip install pylsl
-python -m latent_listening fly --eeg lsl --minutes 8
+OpenMuse stream --address <your-muse-address>
+python -m latent_listening fly --eeg muse --minutes 8
 ```
+
+Any other headset that reaches the computer as a [Lab Streaming Layer](https://labstreaminglayer.org) stream
+works with `--eeg lsl`: an older Muse through muselsl, an OpenBCI board, anything BrainFlow can stream. Live
+sound needs an NVIDIA GPU (a laptop RTX 3050 Ti makes 3 s of sound in 0.35–1.1 s) and `pip install pylsl`.
 
 Quiet room, headphones, eyes closed. The sound plays at home for the one-minute calibration, then the ship is
-free. It ends by itself; Ctrl+C ends it early. A recording file works too: `--eeg file:session.csv` (Mind
-Monitor CSV) or `file:eeg.npz`, and `render` flies it offline.
+free. It ends by itself; Ctrl+C ends it early. A recording file works too: `--eeg file:session.csv` (a Mind
+Monitor CSV) or `file:eeg.npz`, and `render` flies it offline. If you fly with your own headset, please say how
+it went in an [issue](https://github.com/Pixedar/latent-listening/issues): which headset, how you streamed it,
+what you heard.
+
+## Hardware
+
+Everything here was built and tested with:
+
+- **EEG: Muse S Athena** (InteraXon), firmware 3.1.29. Four dry electrodes, behind the ears (TP9, TP10) and on
+  the forehead (AF7, AF8), reference at Fpz, 256 samples per second. The author's sessions, including the demo,
+  were read over the headband's USB cable with the author's own decoder (not included). The public route is
+  Bluetooth through OpenMuse.
+- **Headphones:** Bluetooth over-ear headphones worn over the headband (Sony WH-1000XM6). Measured: they add no
+  noise to the EEG, playing or silent.
+- **Computer:** a Windows 11 laptop with an NVIDIA RTX 3050 Ti (4 GB) running the generator.
 
 ## What is here, and what is not
 
@@ -97,6 +114,18 @@ Monitor CSV) or `file:eeg.npz`, and `render` flies it offline.
 `Navigator` in [ship.py](latent_listening/ship.py) marks where learned steering plugs in. If you want to work
 on that loop, or on how the brain answers generated sound, the author would like to hear from you:
 [open an issue](https://github.com/Pixedar/latent-listening/issues).
+
+### Available on request
+
+Some parts stay out of the repository but can be shared for research and collaboration:
+
+- **The trained EEG transformation** behind the demo's fifteen mixtures: a matrix fitted on the author's own
+  eyes-closed recordings, which turns about a hundred EEG measures from the four electrodes into the mixtures
+  that steered the ship.
+- More recorded flights, and the research version's learned steering and analyses, for collaborations.
+
+Ask in an [issue](https://github.com/Pixedar/latent-listening/issues), or privately through the contact
+details on [pixedar.github.io](https://pixedar.github.io).
 
 ## Status, and honest limits
 

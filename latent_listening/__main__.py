@@ -24,15 +24,18 @@ def source_from(a, offline):
         return SyntheticEEG(seed=a.seed)
     if spec.startswith('file:'):
         return FileEEG(spec[5:], rate=a.rate, columns=a.columns.split(',') if a.columns else None)
-    if spec == 'lsl':
+    if spec in ('lsl', 'muse'):
         if offline:
             raise SystemExit('render needs a recording or synthetic EEG, not a live stream')
-        return LSLEEG(name=a.lsl_name, channels=a.channels.split(',') if a.channels else None)
-    raise SystemExit(f'unknown --eeg {spec!r}: synthetic, lsl or file:PATH')
+        channels = a.channels.split(',') if a.channels else ('muse' if spec == 'muse' else None)
+        return LSLEEG(name=a.lsl_name, channels=channels)
+    raise SystemExit(f'unknown --eeg {spec!r}: synthetic, muse, lsl or file:PATH')
 
 
 def flight_args(p):
-    p.add_argument('--eeg', default='synthetic', help='synthetic | lsl | file:PATH (.npz or Mind Monitor .csv)')
+    p.add_argument('--eeg', default='synthetic',
+                   help='synthetic | muse (a Muse over LSL, e.g. from OpenMuse) | lsl (any LSL EEG stream) | '
+                        'file:PATH (.npz or Mind Monitor .csv)')
     p.add_argument('--lsl-name', help='LSL stream name (default: the first stream of type EEG)')
     p.add_argument('--channels', help='comma-separated channel labels or indices to use')
     p.add_argument('--columns', help='CSV columns holding the channels (default: RAW_*)')

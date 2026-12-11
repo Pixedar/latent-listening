@@ -1,8 +1,8 @@
 """EEG in, a few numbers out: sources, features, calibration and the mixtures that drive the ship.
 
 This is the general, public input path. It works with any EEG that reaches the computer (a Lab Streaming
-Layer stream from OpenMuse, Mind Monitor, muselsl, BrainFlow, OpenBCI...), a recording file, or a synthetic
-signal for trying the system without a headset.
+Layer stream from OpenMuse, muselsl, BrainFlow, OpenBCI...), a recording file (including Mind Monitor CSV),
+or a synthetic signal for trying the system without a headset.
 
 Every half second the last four seconds of each channel are described by their log power in five classic
 bands. A calibration at the start (the ship stays home) measures each number's own median and spread, so
@@ -169,6 +169,29 @@ class FileEEG:
         pass
 
 
+MUSE_LABELS = (
+    ('EEG_TP9', 'EEG_AF7', 'EEG_AF8', 'EEG_TP10'),     # OpenMuse (Muse S Athena)
+    ('TP9', 'AF7', 'AF8', 'TP10'),                     # muselsl, Petal Metrics and others (Muse 2, Muse S)
+)
+
+
+def pick_channels(names, channels):
+    """Indices of the channels to use. channels: None (all), 'muse' (the four scalp electrodes of a Muse,
+    under any of the usual labels; the AUX inputs are left out), or a list of labels or indices."""
+    names = list(names)
+    if channels is None:
+        return list(range(len(names)))
+    if channels == 'muse':
+        for labels in MUSE_LABELS:
+            if all(c in names for c in labels):
+                return [names.index(c) for c in labels]
+        raise SystemExit(f'this stream does not look like a Muse (channels {names}); pass --channels instead')
+    unknown = [c for c in channels if c not in names and not str(c).isdigit()]
+    if unknown:
+        raise SystemExit(f'channels {unknown} not in this stream; it has {names}')
+    return [names.index(c) if c in names else int(c) for c in channels]
+
+
 class LSLEEG:
     """A live Lab Streaming Layer EEG stream (pip install pylsl)."""
 
@@ -181,7 +204,7 @@ class LSLEEG:
         found = pylsl.resolve_byprop(prop, value, timeout=timeout)
         if not found:
             raise SystemExit(f'No LSL stream with {prop}={value!r} found within {timeout:.0f} s. '
-                             'Start your headset streamer (e.g. OpenMuse, Mind Monitor, muselsl) first.')
+                             'Start your headset streamer (e.g. OpenMuse or muselsl) first.')
         self.inlet = pylsl.StreamInlet(found[0], max_buflen=30)
         info = self.inlet.info(timeout=timeout)         # the full description (channel labels) comes from the inlet
         self.rate = float(info.nominal_srate()) or 256.
@@ -194,12 +217,7 @@ class LSLEEG:
                 ch = ch.next_sibling()
         except Exception:
             names = [f'ch{i+1}' for i in range(n)]
-        self.pick = list(range(n))
-        if channels is not None:
-            unknown = [c for c in channels if c not in names and not str(c).isdigit()]
-            if unknown:
-                raise SystemExit(f'channels {unknown} not in this stream; it has {names}')
-            self.pick = [names.index(c) if c in names else int(c) for c in channels]
+        self.pick = pick_channels(names, channels)
         self.channels = [names[i] for i in self.pick]
         self.description = f'LSL stream {info.name()} ({info.type()}, {self.rate:g} Hz)'
 
